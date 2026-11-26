@@ -1,4 +1,4 @@
-package me.kctops6.infiniteresources;
+package me.kctops6.infiniteresources.style;
 
 public enum RawOreStyle {
     IRON("iron"),

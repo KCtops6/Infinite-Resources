@@ -1,5 +1,8 @@
 package me.kctops6.infiniteresources;
 
+import me.kctops6.infiniteresources.style.GemStyle;
+import me.kctops6.infiniteresources.style.NuggetStyle;
+import me.kctops6.infiniteresources.style.RawOreStyle;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;

@@ -1,5 +1,8 @@
 package me.kctops6.infiniteresources;
 
+import me.kctops6.infiniteresources.style.GemStyle;
+import me.kctops6.infiniteresources.style.NuggetStyle;
+import me.kctops6.infiniteresources.style.RawOreStyle;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
 import java.util.HashMap;
