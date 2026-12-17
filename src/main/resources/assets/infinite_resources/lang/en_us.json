@@ -234,8 +234,6 @@
   "item.infinite_resources.uranium_plate": "Uranium Plate",
   "item.infinite_resources.raw_uranium": "Raw Uranium",
 
-  "creativetab.infinite_storage_blocks": "Infinite Resources: Storage Blocks",
-
   "block.infinite_resources.steel_block": "Steel Block",
   "block.infinite_resources.brass_block": "Brass Block",
   "block.infinite_resources.bronze_block": "Bronze Block",
@@ -454,5 +452,11 @@
   "item.infinite_resources.platinum_rod": "Platinum Rod",
   "item.infinite_resources.platinum_wire": "Platinum Wire",
   "item.infinite_resources.platinum_gear": "Platinum Gear",
-  "item.infinite_resources.double_platinum_plate": "Double Platinum Plate"
+  "item.infinite_resources.double_platinum_plate": "Double Platinum Plate",
+
+  "creativetab.infinite_gem_blocks": "Infinite Resources: Gem Blocks",
+  "creativetab.infinite_storage_blocks": "Infinite Resources: Storage Blocks",
+  "creativetab.infinite_raw_storage_blocks": "Infinite Resources: Raw Storage Blocks",
+  "creativetab.infinite_misc": "Infinite Resources: Miscellaneous",
+  "creativetab.infinite_misc_blocks": "Infinite Resources: Miscellaneous Blocks"
 }
