@@ -1,3 +1,4 @@
+
 package me.kctops6.infiniteresources;
 
 import me.kctops6.infiniteresources.style.GemStyle;
@@ -5,71 +6,78 @@ import me.kctops6.infiniteresources.style.NuggetStyle;
 import me.kctops6.infiniteresources.style.RawOreStyle;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
+
 import java.util.HashMap;
 import java.util.Map;
 
 public class ModConfig {
     public static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
     public static final ForgeConfigSpec SPEC;
-
     private static final Map<String, ForgeConfigSpec.BooleanValue> TOGGLES = new HashMap<>();
     private static final Map<String, ForgeConfigSpec.EnumValue<NuggetStyle>> NUGGET_STYLES = new HashMap<>();
     private static final Map<String, ForgeConfigSpec.EnumValue<RawOreStyle>> RAW_ORE_STYLES = new HashMap<>();
     private static final Map<String, ForgeConfigSpec.EnumValue<GemStyle>> GEM_STYLES = new HashMap<>();
     private static boolean configLoaded = false;
 
+    private static final String[] FORMS = {
+            "gem",
+            "ingot",
+            "nugget",
+            "dust",
+            "plate",
+            "raw",
+            "rod",
+            "wire",
+            "gear",
+            "double_plate"
+    };
+
     static {
         BUILDER.comment("Infinite Resources Configuration Profile").push("materials");
-
-        String[] forms = {"gem", "ingot", "nugget", "dust", "plate", "raw"};
-
         for (String material : ModItems.MATERIALS) {
             BUILDER.push(material);
-            for (String form : forms) {
-                if (isVanillaOmitted(material, form)) continue;
-
-                if (form.equals("raw") && !ModItems.RAW_ORES.containsKey(material)) continue;
-                if (form.equals("gem") && !ModItems.GEMS.containsKey(material)) continue;
-                if (form.equals("ingot") && !ModItems.INGOTS.containsKey(material)) continue;
-
-                if (form.equals("nugget")) {
-                    String compositeKey = material + "_" + form;
-                    boolean defaultVal = !isSulfurNiterApatiteCinnabar(material);
-                    TOGGLES.put(compositeKey, BUILDER
-                            .comment("Enable/Disable " + material + "_nugget")
-                            .define("enable_nugget", defaultVal));
-                    NUGGET_STYLES.put(material, BUILDER
-                            .comment("Texture style selection for " + material + "_nugget. Options: IRON, GOLD, COPPER")
-                            .defineEnum("nugget_texture_style", NuggetStyle.IRON));
-                } else if (form.equals("raw")) {
-                    String compositeKey = material + "_" + form;
-                    TOGGLES.put(compositeKey, BUILDER
-                            .comment("Enable/Disable raw_" + material)
-                            .define("enable_raw", true));
-                    RAW_ORE_STYLES.put(material, BUILDER
-                            .comment("Texture style selection for raw_" + material + ". Options: IRON, GOLD, COPPER")
-                            .defineEnum("raw_ore_texture_style", RawOreStyle.IRON));
-                } else if (form.equals("gem")) {
-                    String compositeKey = material + "_" + form;
-                    TOGGLES.put(compositeKey, BUILDER
-                            .comment("Enable/Disable " + material + "_gem")
-                            .define("enable_gem", true));
-                    GEM_STYLES.put(material, BUILDER
-                            .comment("Texture silhouette layout for " + material + "_gem. Options: DIAMOND, EMERALD, QUARTZ, AMETHYST, LAPIS")
-                            .defineEnum("gem_texture_style", getReasonableGemDefault(material)));
-                } else {
-                    String compositeKey = material + "_" + form;
-                    boolean defaultVal = !(isSulfurNiterApatiteCinnabar(material) && form.equals("plate"));
-                    TOGGLES.put(compositeKey, BUILDER
-                            .comment("Enable/Disable " + material + " " + form)
-                            .define("enable_" + form, defaultVal));
-                }
+            for (String form : FORMS) {
+                if (!isFormRegistered(material, form)) continue;
+                registerForm(material, form);
             }
             BUILDER.pop();
         }
-
         BUILDER.pop();
         SPEC = BUILDER.build();
+    }
+
+    private static void registerForm(String material, String form) {
+        String compositeKey = material + "_" + form;
+        boolean defaultValue = getDefaultValue(material, form);
+        TOGGLES.put(compositeKey, BUILDER.comment("Enable or disable " + material + " " + form + ".").define(getEnableConfigName(form), defaultValue));
+        if (form.equals("nugget")) NUGGET_STYLES.put(material, BUILDER.comment("Texture style for " + material + " nugget. Options: IRON, GOLD, COPPER.").defineEnum("nugget_texture_style", NuggetStyle.IRON));
+        if (form.equals("raw")) RAW_ORE_STYLES.put(material, BUILDER.comment("Texture style for raw " + material + ". Options: IRON, GOLD, COPPER.").defineEnum("raw_ore_texture_style", RawOreStyle.IRON));
+        if (form.equals("gem")) GEM_STYLES.put(material, BUILDER.comment("Texture silhouette layout for " + material + " gem. Options: DIAMOND, EMERALD, QUARTZ, AMETHYST, LAPIS.").defineEnum("gem_texture_style", getReasonableGemDefault(material)));
+    }
+
+    private static boolean isFormRegistered(String material, String form) {
+        return switch (form) {
+            case "gem" -> ModItems.GEMS.containsKey(material);
+            case "ingot" -> ModItems.INGOTS.containsKey(material);
+            case "nugget" -> ModItems.NUGGETS.containsKey(material);
+            case "dust" -> ModItems.DUSTS.containsKey(material);
+            case "plate" -> ModItems.PLATES.containsKey(material);
+            case "raw" -> ModItems.RAW_ORES.containsKey(material);
+            case "rod" -> ModItems.RODS.containsKey(material);
+            case "wire" -> ModItems.WIRES.containsKey(material);
+            case "gear" -> ModItems.GEARS.containsKey(material);
+            case "double_plate" -> ModItems.DOUBLE_PLATES.containsKey(material);
+            default -> false;
+        };
+    }
+
+    private static String getEnableConfigName(String form) {
+        return "enable_" + form;
+    }
+
+    private static boolean getDefaultValue(String material, String form) {
+        if (isSulfurNiterApatiteCinnabar(material)) return !form.equals("nugget") && !form.equals("plate");
+        return true;
     }
 
     private static boolean isSulfurNiterApatiteCinnabar(String material) {
@@ -77,44 +85,24 @@ public class ModConfig {
     }
 
     private static GemStyle getReasonableGemDefault(String material) {
-        switch (material) {
-            case "ruby": case "sapphire": case "peridot": case "jade": case "alexandrite":
-                return GemStyle.EMERALD;
-            case "opal": case "aquamarine": case "citrine": case "agate": case "sunstone":
-                return GemStyle.QUARTZ;
-            case "amethyst": case "tanzanite": case "moonstone": case "iolite":
-                return GemStyle.AMETHYST;
-            case "amber": case "malachite": case "jasper": case "turquoise": case "tigerseye":
-                return GemStyle.LAPIS;
-            default:
-                return GemStyle.DIAMOND;
-        }
-    }
-
-    private static boolean isVanillaOmitted(String material, String form) {
-        if (material.equals("iron") || material.equals("gold")) {
-            return form.equals("ingot") || form.equals("nugget") || form.equals("raw") || form.equals("gem");
-        }
-        if (material.equals("diamond") || material.equals("emerald") || material.equals("lapis") || material.equals("quartz") || material.equals("charcoal")) {
-            return form.equals("ingot") || form.equals("raw") || form.equals("gem") || ((material.equals("quartz") || material.equals("charcoal")) && form.equals("nugget"));
-        }
-        return false;
+        return switch (material) {
+            case "ruby", "sapphire", "peridot", "jade", "alexandrite" -> GemStyle.EMERALD;
+            case "opal", "aquamarine", "citrine", "agate", "sunstone" -> GemStyle.QUARTZ;
+            case "amethyst", "tanzanite", "moonstone", "iolite" -> GemStyle.AMETHYST;
+            case "amber", "malachite", "jasper", "turquoise", "tigerseye" -> GemStyle.LAPIS;
+            default -> GemStyle.DIAMOND;
+        };
     }
 
     public static void onConfigLoad(final ModConfigEvent event) {
-        if (event.getConfig().getSpec() == SPEC) {
-            configLoaded = true;
-        }
+        if (event.getConfig().getSpec() == SPEC) configLoaded = true;
     }
 
     public static boolean isItemEnabled(String material, String form) {
         if (!configLoaded) return true;
-
         String compositeKey = material + "_" + form;
-        if (TOGGLES.containsKey(compositeKey)) {
-            return TOGGLES.get(compositeKey).get();
-        }
-        return true;
+        ForgeConfigSpec.BooleanValue toggle = TOGGLES.get(compositeKey);
+        return toggle == null || toggle.get();
     }
 
     public static GemStyle getGemStyle(String material) {

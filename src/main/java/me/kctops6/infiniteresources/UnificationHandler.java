@@ -43,7 +43,7 @@ public class UnificationHandler {
 
         for (String material : ModItems.MATERIALS) {
             for (String form : forms) {
-                if (!ModConfig.isItemEnabled(material, form)) continue;
+                if (ModConfig.isItemEnabled(material, form)) continue;
 
                 String tagLocation;
                 if (form.equals("raw")) {
